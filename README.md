@@ -105,12 +105,36 @@ Start all services using Docker Compose:
 docker compose up --detach
 ```
 
+`CONTAINER_UID` and `CONTAINER_GID` are optional overrides. When they are unset,
+the node ownership task and node process default to `10001:10001`, the identity
+baked into the node image, while pgAdmin defaults to `5050:0`, the identity baked
+into its image. To run them all as the same local user instead, set both, for
+example:
+
+```bash
+CONTAINER_UID="$(id -u)" CONTAINER_GID="$(id -g)" docker compose up --detach
+```
+
+`RESTART_POLICY` is also optional and defaults to `unless-stopped`, so every
+long-running container comes back when Docker restarts unless it was explicitly
+stopped. The one-shot `node-ownership` setup task is intentionally excluded. To
+use a different Docker restart policy, set it when starting the stack:
+
+```bash
+RESTART_POLICY=always docker compose up --detach
+```
+
+A committed `.env.example` lists the available variables; copy it to `.env` and
+edit it as needed. `.env` supports `${VAR}` interpolation but does not run shell
+commands, so values such as `$(id -u)` must be resolved before writing the file.
+
 **Verify all services are running:**
 ```bash
 docker compose ps
 ```
 
-All containers should show status "Up". If any services failed to start, check the logs:
+All long-running containers should show status "Up"; the one-shot `node-ownership`
+task should show "Exited (0)". If any services failed to start, check the logs:
 ```bash
 docker compose logs <service-name>
 ```
@@ -201,6 +225,14 @@ docker compose restart
 - **Node GRPC**: http://localhost:20100
 - **ZK (zero knowledge) Verifier Backend**: http://localhost:7017
 - **ZK (zero knowledge) Proof Explorer Frontend**: http://localhost:7018
+
+All HTTP services above are published through the `webserver` service, which also
+serves the token metadata and images directly. The same URLs work with the host's
+LAN IP in place of `localhost`; `webserver` rewrites advertised `localhost` URLs
+in responses to whichever host the client used, so nothing needs to be regenerated
+when the laptop's IP changes. The node's gRPC (`20100`) and P2P (`8169`) ports are
+published directly. The reverse proxy config lives in `nginx/conf.d/default.conf`
+and `nginx/snippets/`.
 
 ### Source Code of Services
 
