@@ -365,3 +365,21 @@ services:
       - BACKEND_API=http://localhost:7017
     image: concordium/proof-explorer:1.2.2
     platform: linux/amd64
+
+  # Opt-in External Wallet Evidence Bridge (TEST FIXTURE ONLY).
+  # Inactive unless started with: docker compose --profile external-wallet-verifier up --detach
+  external-wallet-verifier:
+    profiles: ["external-wallet-verifier"]
+    restart: ${RESTART_POLICY:-unless-stopped}
+    depends_on:
+      identity-provider-service:
+        condition: service_started
+    container_name: external-wallet-verifier
+    build:
+      context: ./external-wallet-verifier
+    environment:
+      - PORT=7022
+      - LOCAL_GENESIS_HASH=${LOCAL_GENESIS_HASH:-localnet-p10-test-genesis}
+      - IDENTITY_PROVIDER_URL=http://identity-provider-service:7011
+    ports:
+      - "7022:7022"
