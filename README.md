@@ -225,6 +225,7 @@ docker compose restart
 - **Node GRPC**: http://localhost:20100
 - **ZK (zero knowledge) Verifier Backend**: http://localhost:7017
 - **ZK (zero knowledge) Proof Explorer Frontend**: http://localhost:7018
+- **External Wallet Evidence Bridge (opt-in test fixture)**: http://localhost:7022 (enable via `docker compose --profile external-wallet-verifier up --detach`; see [`external-wallet-verifier/README.md`](external-wallet-verifier/README.md))
 
 All HTTP services above are published through the `webserver` service, which also
 serves the token metadata and images directly. The same URLs work with the host's
